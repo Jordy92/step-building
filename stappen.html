@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empire Step Builder</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: #1e1e2f;
+        color: white;
+        margin: 0;
+        padding: 0;
+    }
+    h1 { color: #ffcc00; }
+    .stats {
+        font-size: 1.4em;
+        margin: 20px;
+    }
+    button {
+        padding: 15px 20px;
+        font-size: 1.1em;
+        background: #ffcc00;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    .empire {
+        margin-top: 20px;
+        font-size: 1.2em;
+    }
+</style>
+</head>
+<body>
+
+<h1>🏰 Empire Step Builder</h1>
+<div class="stats">
+    👣 Stappen: <span id="steps">0</span><br>
+    💰 Coins: <span id="coins">0</span>
+</div>
+
+<button id="buyBuilding">🏠 Koop gebouw (100 coins)</button>
+
+<div class="empire" id="empire">
+    Geen gebouwen...
+</div>
+
+<script>
+let steps = parseInt(localStorage.getItem("steps") || 0);
+let coins = parseInt(localStorage.getItem("coins") || 0);
+let buildings = parseInt(localStorage.getItem("buildings") || 0);
+
+document.getElementById("steps").textContent = steps;
+document.getElementById("coins").textContent = coins;
+updateEmpire();
+
+// Stappenteller met bewegingssensor
+if (window.DeviceMotionEvent) {
+    let lastAccel = 0;
+    let stepDetected = false;
+
+    window.addEventListener("devicemotion", function(e) {
+        let acc = e.accelerationIncludingGravity;
+        let totalAcc = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
+
+        if (totalAcc > 20 && !stepDetected) {
+            stepDetected = true;
+            steps++;
+            coins++;
+            saveData();
+            document.getElementById("steps").textContent = steps;
+            document.getElementById("coins").textContent = coins;
+            setTimeout(() => stepDetected = false, 300); // cooldown
+        }
+    });
+} else {
+    alert("Je apparaat ondersteunt geen stappenteller functie.");
+}
+
+// Gebouw kopen
+document.getElementById("buyBuilding").addEventListener("click", function() {
+    if (coins >= 100) {
+        coins -= 100;
+        buildings++;
+        saveData();
+        updateEmpire();
+        document.getElementById("coins").textContent = coins;
+    } else {
+        alert("Niet genoeg coins!");
+    }
+});
+
+function updateEmpire() {
+    let empireDiv = document.getElementById("empire");
+    if (buildings === 0) {
+        empireDiv.textContent = "Geen gebouwen...";
+    } else {
+        empireDiv.textContent = "Gebouwen: " + "🏠 ".repeat(buildings);
+    }
+}
+
+function saveData() {
+    localStorage.setItem("steps", steps);
+    localStorage.setItem("coins", coins);
+    localStorage.setItem("buildings", buildings);
+}
+</script>
+
+</body>
+</html>

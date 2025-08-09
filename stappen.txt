@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>Step Upgrade Game</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #1e1e1e;
+        color: #fff;
+        text-align: center;
+        padding: 20px;
+    }
+    button {
+        padding: 15px 25px;
+        font-size: 18px;
+        margin: 10px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+    #stepBtn { background: #4caf50; color: white; }
+    #upgradeBtn { background: #2196f3; color: white; }
+</style>
+</head>
+<body>
+
+<h1>🏃 Step Upgrade Game</h1>
+<p>Stappen: <span id="steps">0</span></p>
+<p>Munten: <span id="coins">0</span></p>
+<p>Coins per stap: <span id="coinsPerStep">1</span></p>
+
+<button id="stepBtn">➕ Stap</button>
+<button id="upgradeBtn">⬆️ Koop Upgrade (kosten: <span id="upgradeCost">10</span> coins)</button>
+
+<script>
+let steps = parseInt(localStorage.getItem("steps")) || 0;
+let coins = parseInt(localStorage.getItem("coins")) || 0;
+let coinsPerStep = parseInt(localStorage.getItem("coinsPerStep")) || 1;
+let upgradeCost = parseInt(localStorage.getItem("upgradeCost")) || 10;
+
+function updateDisplay() {
+    document.getElementById("steps").textContent = steps;
+    document.getElementById("coins").textContent = coins;
+    document.getElementById("coinsPerStep").textContent = coinsPerStep;
+    document.getElementById("upgradeCost").textContent = upgradeCost;
+}
+
+document.getElementById("stepBtn").addEventListener("click", () => {
+    steps++;
+    coins += coinsPerStep;
+    saveGame();
+    updateDisplay();
+});
+
+document.getElementById("upgradeBtn").addEventListener("click", () => {
+    if (coins >= upgradeCost) {
+        coins -= upgradeCost;
+        coinsPerStep++;
+        upgradeCost = Math.floor(upgradeCost * 1.5);
+        saveGame();
+        updateDisplay();
+    } else {
+        alert("Niet genoeg coins!");
+    }
+});
+
+function saveGame() {
+    localStorage.setItem("steps", steps);
+    localStorage.setItem("coins", coins);
+    localStorage.setItem("coinsPerStep", coinsPerStep);
+    localStorage.setItem("upgradeCost", upgradeCost);
+}
+
+// Eerste keer laden
+updateDisplay();
+</script>
+
+</body>
+</html>
